@@ -2,50 +2,783 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>My Video</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>MrJones | Watch</title>
+  <meta name="description" content="Watch the latest video from MrJones.">
+  <meta name="theme-color" content="#121212">
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
+    :root {
+      --bg: #121212;
+      --panel: #1c1c1e;
+      --panel-2: #2a2a2d;
+      --text: #f5f5f5;
+      --muted: #9a9aa0;
+      --accent: #ff3b6b;
+      --cyan: #2ee6d6;
+      --header-h: 64px;
+      --nav-h: 0px;
     }
 
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body { height: 100%; }
+
     body {
-      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+    svg { display: block; }
+
+    /* ---------- Header ---------- */
+    .header {
+      position: fixed;
+      inset: 0 0 auto 0;
+      height: var(--header-h);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 0 20px;
+      background: rgba(18, 18, 18, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      z-index: 20;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.35rem;
+      letter-spacing: -0.02em;
+    }
+
+    .logo-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, var(--cyan), var(--accent));
+      color: #111;
+      font-size: 1rem;
+      font-weight: 900;
+    }
+
+    .search {
+      flex: 1;
+      max-width: 440px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 16px;
+      height: 42px;
+      border-radius: 999px;
+      background: var(--panel);
+      border: 1px solid transparent;
+      color: var(--muted);
+      transition: border-color .2s;
+    }
+    .search:focus-within { border-color: rgba(255, 255, 255, 0.25); }
+    .search input {
+      flex: 1;
+      min-width: 0;
+      background: none;
+      border: 0;
+      outline: 0;
+      color: var(--text);
+      font: inherit;
+      font-size: .95rem;
+    }
+    .search input::placeholder { color: var(--muted); }
+
+    .header-actions { display: flex; align-items: center; gap: 12px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 40px;
+      padding: 0 18px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: .95rem;
+      transition: transform .15s, background .2s;
+    }
+    .btn:active { transform: scale(.97); }
+    .btn-ghost { border: 1px solid rgba(255, 255, 255, 0.2); }
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.06); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { filter: brightness(1.1); }
+
+    /* ---------- Layout ---------- */
+    .layout {
+      position: fixed;
+      inset: var(--header-h) 0 0 0;
+      display: flex;
+    }
+
+    /* ---------- Sidebar ---------- */
+    .sidebar {
+      width: 240px;
+      flex: none;
+      padding: 20px 12px;
+      border-right: 1px solid rgba(255, 255, 255, 0.06);
+      overflow-y: auto;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 1.02rem;
+      color: var(--text);
+      transition: background .2s;
+    }
+    .nav-item:hover { background: rgba(255, 255, 255, 0.06); }
+    .nav-item.active { color: var(--accent); }
+
+    .side-card {
+      margin: 18px 6px 0;
+      padding: 16px;
+      border-radius: 14px;
+      background: var(--panel);
+      font-size: .9rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .side-card strong { display: block; color: var(--text); margin-bottom: 4px; }
+
+    .side-footer {
+      margin: 22px 6px 0;
+      font-size: .75rem;
+      color: #6b6b72;
+    }
+
+    /* ---------- Feed ---------- */
+    .feed {
+      flex: 1;
+      min-width: 0;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      background:
+        radial-gradient(60% 50% at 50% 40%, rgba(255, 59, 107, 0.10), transparent 70%),
+        radial-gradient(50% 40% at 70% 70%, rgba(46, 230, 214, 0.08), transparent 70%);
+    }
+
+    .stage {
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      gap: 18px;
+    }
+
+    .card {
+      --ar: 0.5625;
+      position: relative;
+      width: min(100%, calc((100dvh - var(--header-h) - var(--nav-h) - 48px) * var(--ar)));
+      aspect-ratio: var(--ar);
+      background: #000;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .card video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      background: #000;
+    }
+
+    .shade {
+      position: absolute;
+      inset: auto 0 0 0;
+      height: 55%;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.85), transparent);
+      pointer-events: none;
+    }
+
+    .top-controls {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      z-index: 3;
+    }
+
+    .round-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      transition: background .2s, transform .15s;
+    }
+    .round-btn:hover { background: rgba(0, 0, 0, 0.7); }
+    .round-btn:active { transform: scale(.92); }
+
+    .play-flash {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .play-flash span {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      transform: scale(.8);
+      transition: opacity .2s, transform .2s;
+    }
+    .card.paused .play-flash span { opacity: 1; transform: scale(1); }
+
+    .info {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 26px;
+      z-index: 3;
+      pointer-events: none;
+    }
+    .info > * { pointer-events: auto; }
+    .author { font-weight: 700; font-size: 1.05rem; text-shadow: 0 1px 6px rgba(0,0,0,.6); }
+    .caption { margin-top: 6px; font-size: .93rem; line-height: 1.4; text-shadow: 0 1px 6px rgba(0,0,0,.6); }
+    .caption .tag { font-weight: 700; }
+    .music {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: .85rem;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .music svg { flex: none; }
+    .music .marquee { overflow: hidden; }
+    .music .marquee span {
+      display: inline-block;
+      padding-left: 100%;
+      animation: scroll 10s linear infinite;
+    }
+    @keyframes scroll { to { transform: translateX(-100%); } }
+
+    .progress {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 18px;
+      display: flex;
+      align-items: flex-end;
+      z-index: 4;
+      cursor: pointer;
+      touch-action: none;
+    }
+    .progress .track {
+      width: 100%;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.25);
+      transition: height .15s;
+    }
+    .progress:hover .track { height: 6px; }
+    .progress .bar {
+      height: 100%;
+      width: 0;
+      background: var(--text);
+    }
+
+    /* ---------- Action rail ---------- */
+    .rail {
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      gap: 1.5rem;
-      padding: 1.5rem;
-      background: #111;
-      color: #eee;
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      gap: 18px;
+      padding-bottom: 8px;
     }
 
-    h1 {
-      font-size: 1.5rem;
+    .avatar-wrap { position: relative; margin-bottom: 8px; }
+    .avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.2rem;
+      color: #111;
+      background: linear-gradient(135deg, var(--cyan), var(--accent));
+      border: 2px solid #fff;
+    }
+    .follow-plus {
+      position: absolute;
+      left: 50%;
+      bottom: -10px;
+      transform: translateX(-50%);
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--accent);
+      color: #fff;
+      transition: background .2s, transform .2s;
+    }
+    .follow-plus.on { background: #fff; color: var(--accent); }
+
+    .action { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .action .icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--panel-2);
+      transition: background .2s, transform .15s, color .2s;
+    }
+    .action:hover .icon { background: #3a3a3e; }
+    .action:active .icon { transform: scale(.9); }
+    .action .count { font-size: .8rem; font-weight: 600; color: var(--muted); }
+    .action.liked .icon { color: var(--accent); }
+    .action.liked .icon svg { fill: var(--accent); }
+    .action.pop .icon { animation: pop .35s ease; }
+    @keyframes pop { 40% { transform: scale(1.25); } }
+
+    /* ---------- Toast ---------- */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--nav-h) + 28px);
+      transform: translate(-50%, 20px);
+      padding: 12px 20px;
+      border-radius: 999px;
+      background: #fff;
+      color: #111;
       font-weight: 600;
-      letter-spacing: 0.02em;
+      font-size: .9rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .25s, transform .25s;
+      z-index: 50;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    /* ---------- Bottom nav (mobile) ---------- */
+    .bottom-nav { display: none; }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 1000px) {
+      .sidebar { width: 76px; padding: 20px 8px; }
+      .sidebar .nav-item { justify-content: center; padding: 14px 0; }
+      .sidebar .nav-item span,
+      .side-card,
+      .side-footer { display: none; }
     }
 
-    video {
-      width: 100%;
-      max-width: 960px;
-      max-height: 75vh;
-      border-radius: 12px;
-      background: #000;
-      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+    @media (max-width: 700px) {
+      :root { --header-h: 56px; --nav-h: 58px; }
+
+      .header { padding: 0 12px; }
+      .search, .btn-ghost { display: none; }
+      .sidebar { display: none; }
+
+      .layout { inset: var(--header-h) 0 var(--nav-h) 0; }
+      .feed { padding: 0; }
+      .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+
+      .card {
+        border-radius: 0;
+        width: min(100%, calc((100dvh - var(--header-h) - var(--nav-h)) * var(--ar)));
+        box-shadow: none;
+      }
+
+      .rail {
+        position: absolute;
+        right: 10px;
+        bottom: 56px;
+        z-index: 5;
+        gap: 14px;
+      }
+      .action .icon { background: rgba(0, 0, 0, 0.4); width: 44px; height: 44px; }
+      .action .count { color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.7); }
+      .avatar { width: 46px; height: 46px; }
+      .info { right: 76px; }
+
+      .bottom-nav {
+        position: fixed;
+        inset: auto 0 0 0;
+        height: var(--nav-h);
+        padding-bottom: env(safe-area-inset-bottom);
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+        background: rgba(18, 18, 18, 0.95);
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        z-index: 20;
+      }
+      .bottom-nav a {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 3px;
+        font-size: .68rem;
+        font-weight: 600;
+        color: var(--muted);
+      }
+      .bottom-nav a.active { color: var(--text); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; }
     }
   </style>
 </head>
 <body>
-  <h1>My Video</h1>
 
-  <video controls preload="metadata">
-    <source src="Content/4992.MP4" type="video/mp4">
-    Your browser doesn't support the video tag.
-  </video>
+  <!-- Header -->
+  <header class="header">
+    <a class="logo" href="/" aria-label="MrJones home">
+      <span class="logo-mark">M</span>
+      <span>MrJones</span>
+    </a>
+
+    <label class="search">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" placeholder="Search" aria-label="Search">
+    </label>
+
+    <div class="header-actions">
+      <button class="btn btn-ghost" data-toast="Uploads aren't available yet">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        Upload
+      </button>
+      <button class="btn btn-primary" data-toast="Log in isn't available yet">Log in</button>
+    </div>
+  </header>
+
+  <div class="layout">
+
+    <!-- Sidebar -->
+    <nav class="sidebar" aria-label="Main">
+      <a class="nav-item active" href="#">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 3 10.5V21h6.5v-6h5v6H21V10.5L12 3Z"/></svg>
+        <span>For You</span>
+      </a>
+      <a class="nav-item" href="#" data-toast="Following is coming soon">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M18 8v6M15 11h6"/></svg>
+        <span>Following</span>
+      </a>
+      <a class="nav-item" href="#" data-toast="Explore is coming soon">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/></svg>
+        <span>Explore</span>
+      </a>
+      <a class="nav-item" href="#" data-toast="Profile is coming soon">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7"/></svg>
+        <span>Profile</span>
+      </a>
+
+      <div class="side-card">
+        <strong>Welcome</strong>
+        Tap the video to play or pause, and drag the bar at the bottom to skip around.
+      </div>
+
+      <p class="side-footer">&copy; <span id="year"></span> MrJones</p>
+    </nav>
+
+    <!-- Feed -->
+    <main class="feed">
+      <div class="stage">
+
+        <article class="card paused" id="card" aria-label="Video player">
+          <video id="video" playsinline loop muted preload="metadata">
+            <source src="Content/4992.MP4" type="video/mp4">
+            Your browser doesn't support the video tag.
+          </video>
+
+          <div class="shade"></div>
+
+          <div class="top-controls">
+            <button class="round-btn" id="muteBtn" aria-label="Unmute">
+              <svg id="icoMuted" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z" fill="#fff"/><path d="m16 9 5 6M21 9l-5 6"/></svg>
+              <svg id="icoSound" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><path d="M11 5 6 9H3v6h3l5 4V5Z" fill="#fff"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+            </button>
+            <button class="round-btn" id="fsBtn" aria-label="Fullscreen">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+            </button>
+          </div>
+
+          <div class="play-flash" aria-hidden="true">
+            <span><svg width="38" height="38" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7L8 5Z"/></svg></span>
+          </div>
+
+          <div class="info">
+            <div class="author" id="author">@mrjones</div>
+            <p class="caption" id="caption"></p>
+            <div class="music">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="3"/><circle cx="17.5" cy="16" r="3"/></svg>
+              <div class="marquee"><span id="music"></span></div>
+            </div>
+          </div>
+
+          <div class="progress" id="progress" role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+            <div class="track"><div class="bar" id="bar"></div></div>
+          </div>
+        </article>
+
+        <aside class="rail" aria-label="Actions">
+          <div class="avatar-wrap">
+            <div class="avatar" id="avatar">M</div>
+            <button class="follow-plus" id="followBtn" aria-label="Follow">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+          </div>
+
+          <button class="action" id="likeBtn" aria-label="Like">
+            <span class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.3 2.8 4.5 6.5 4.5c2 0 3.7 1.1 5.5 3 1.8-1.9 3.5-3 5.5-3 3.7 0 5.6 3.8 4.1 7.3C19.5 16.4 12 21 12 21Z"/></svg></span>
+            <span class="count" id="likeCount">0</span>
+          </button>
+
+          <button class="action" id="commentBtn" aria-label="Comments">
+            <span class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/></svg></span>
+            <span class="count">0</span>
+          </button>
+
+          <button class="action" id="saveBtn" aria-label="Save">
+            <span class="icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1Z"/></svg></span>
+            <span class="count" id="saveCount">0</span>
+          </button>
+
+          <button class="action" id="shareBtn" aria-label="Share">
+            <span class="icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m21 11-8-8v5C6 9 3 13 2 20c2.5-3.5 6-5 11-5v5l8-9Z"/></svg></span>
+            <span class="count">Share</span>
+          </button>
+        </aside>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Bottom nav (mobile) -->
+  <nav class="bottom-nav" aria-label="Main mobile">
+    <a href="#" class="active">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 3 10.5V21h6.5v-6h5v6H21V10.5L12 3Z"/></svg>
+      For You
+    </a>
+    <a href="#" data-toast="Explore is coming soon">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/></svg>
+      Explore
+    </a>
+    <a href="#" data-toast="Profile is coming soon">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7"/></svg>
+      Profile
+    </a>
+  </nav>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // ---- Edit these to personalize the page ----
+    const CONFIG = {
+      username: "@mrjones",
+      caption: "Check this out!",
+      tags: ["#video", "#fyp"],
+      music: "Original sound - mrjones",
+      startingLikes: 0
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const card = $("card"), video = $("video"), bar = $("bar"), progress = $("progress");
+    const toastEl = $("toast");
+    let toastTimer;
+
+    function toast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2200);
+    }
+
+    function formatCount(n) {
+      if (n >= 1e6) return (n / 1e6).toFixed(1).replace(/\.0$/, "") + "M";
+      if (n >= 1e3) return (n / 1e3).toFixed(1).replace(/\.0$/, "") + "K";
+      return String(n);
+    }
+
+    // ---- Fill in text from CONFIG ----
+    $("author").textContent = CONFIG.username;
+    $("avatar").textContent = CONFIG.username.replace("@", "").charAt(0).toUpperCase() || "M";
+    $("music").textContent = CONFIG.music;
+    const cap = $("caption");
+    cap.append(CONFIG.caption + " ");
+    CONFIG.tags.forEach((t, i) => {
+      const s = document.createElement("span");
+      s.className = "tag";
+      s.textContent = t;
+      cap.append(s);
+      if (i < CONFIG.tags.length - 1) cap.append(" ");
+    });
+    $("year").textContent = new Date().getFullYear();
+
+    // ---- Match the card to the video's real shape ----
+    video.addEventListener("loadedmetadata", () => {
+      if (!video.videoWidth || !video.videoHeight) return;
+      const ratio = video.videoWidth / video.videoHeight;
+      const clamped = Math.min(Math.max(ratio, 0.5), 1.8);
+      card.style.setProperty("--ar", clamped);
+    });
+
+    // ---- Play / pause ----
+    function syncPaused() { card.classList.toggle("paused", video.paused); }
+    video.addEventListener("play", syncPaused);
+    video.addEventListener("pause", syncPaused);
+
+    function togglePlay() {
+      if (video.paused) video.play().catch(() => {});
+      else video.pause();
+    }
+    card.addEventListener("click", (e) => {
+      if (e.target.closest("button") || e.target.closest(".progress")) return;
+      togglePlay();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.code === "Space" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) {
+        e.preventDefault();
+        togglePlay();
+      }
+    });
+
+    // Try to autoplay (muted so browsers allow it)
+    video.play().catch(() => syncPaused());
+
+    // ---- Mute ----
+    const muteBtn = $("muteBtn");
+    function syncMute() {
+      $("icoMuted").style.display = video.muted ? "block" : "none";
+      $("icoSound").style.display = video.muted ? "none" : "block";
+      muteBtn.setAttribute("aria-label", video.muted ? "Unmute" : "Mute");
+    }
+    muteBtn.addEventListener("click", () => { video.muted = !video.muted; syncMute(); });
+    syncMute();
+
+    // ---- Fullscreen ----
+    $("fsBtn").addEventListener("click", () => {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (card.requestFullscreen) card.requestFullscreen();
+      else if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
+    });
+
+    // ---- Progress bar ----
+    video.addEventListener("timeupdate", () => {
+      if (!video.duration) return;
+      const pct = (video.currentTime / video.duration) * 100;
+      bar.style.width = pct + "%";
+      progress.setAttribute("aria-valuenow", Math.round(pct));
+    });
+
+    function seekFromEvent(e) {
+      const rect = progress.getBoundingClientRect();
+      const x = Math.min(Math.max(e.clientX - rect.left, 0), rect.width);
+      if (video.duration) video.currentTime = (x / rect.width) * video.duration;
+    }
+    let dragging = false;
+    progress.addEventListener("pointerdown", (e) => {
+      dragging = true;
+      progress.setPointerCapture(e.pointerId);
+      seekFromEvent(e);
+    });
+    progress.addEventListener("pointermove", (e) => { if (dragging) seekFromEvent(e); });
+    progress.addEventListener("pointerup", () => { dragging = false; });
+    progress.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") video.currentTime += 5;
+      if (e.key === "ArrowLeft") video.currentTime -= 5;
+    });
+
+    // ---- Like / save / follow ----
+    let likes = CONFIG.startingLikes, liked = false;
+    const likeBtn = $("likeBtn");
+    $("likeCount").textContent = formatCount(likes);
+    likeBtn.addEventListener("click", () => {
+      liked = !liked;
+      likes += liked ? 1 : -1;
+      likeBtn.classList.toggle("liked", liked);
+      $("likeCount").textContent = formatCount(likes);
+      likeBtn.classList.remove("pop");
+      void likeBtn.offsetWidth;
+      likeBtn.classList.add("pop");
+    });
+
+    let saves = 0, saved = false;
+    const saveBtn = $("saveBtn");
+    saveBtn.addEventListener("click", () => {
+      saved = !saved;
+      saves += saved ? 1 : -1;
+      saveBtn.classList.toggle("liked", saved);
+      $("saveCount").textContent = formatCount(saves);
+      if (saved) toast("Saved");
+    });
+
+    const followBtn = $("followBtn");
+    let following = false;
+    followBtn.addEventListener("click", () => {
+      following = !following;
+      followBtn.classList.toggle("on", following);
+      followBtn.innerHTML = following
+        ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>'
+        : '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>';
+      toast(following ? "Following " + CONFIG.username : "Unfollowed");
+    });
+
+    $("commentBtn").addEventListener("click", () => toast("Comments are coming soon"));
+
+    // ---- Share ----
+    $("shareBtn").addEventListener("click", async () => {
+      const data = { title: document.title, url: location.href };
+      try {
+        if (navigator.share) { await navigator.share(data); return; }
+        await navigator.clipboard.writeText(location.href);
+        toast("Link copied");
+      } catch (err) {
+        toast("Couldn't share the link");
+      }
+    });
+
+    // ---- Placeholder buttons / links ----
+    document.querySelectorAll("[data-toast]").forEach((el) => {
+      el.addEventListener("click", (e) => {
+        e.preventDefault();
+        toast(el.dataset.toast);
+      });
+    });
+    document.querySelectorAll('a[href="#"]').forEach((a) => {
+      a.addEventListener("click", (e) => e.preventDefault());
+    });
+  </script>
 </body>
 </html>
