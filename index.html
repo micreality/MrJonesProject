@@ -2,8 +2,6 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src __SCRIPT_HASH__; style-src __STYLE_HASH__; media-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
-  <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>MrJones | Watch</title>
   <meta name="description" content="Watch the latest video from MrJones.">
@@ -19,7 +17,6 @@
       --cyan: #2ee6d6;
       --header-h: 64px;
       --nav-h: 0px;
-      --ar: 0.5625;
     }
 
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -34,12 +31,8 @@
       overflow: hidden;
     }
 
-    /* If someone embeds this page in another site, show nothing. */
-    .framed body { display: none; }
-
-    .hidden { display: none !important; }
-
     button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
     svg { display: block; }
 
     /* ---------- Header ---------- */
@@ -49,6 +42,8 @@
       height: var(--header-h);
       display: flex;
       align-items: center;
+      justify-content: space-between;
+      gap: 16px;
       padding: 0 20px;
       background: rgba(18, 18, 18, 0.85);
       backdrop-filter: blur(12px);
@@ -78,6 +73,52 @@
       font-weight: 900;
     }
 
+    .search {
+      flex: 1;
+      max-width: 440px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 16px;
+      height: 42px;
+      border-radius: 999px;
+      background: var(--panel);
+      border: 1px solid transparent;
+      color: var(--muted);
+      transition: border-color .2s;
+    }
+    .search:focus-within { border-color: rgba(255, 255, 255, 0.25); }
+    .search input {
+      flex: 1;
+      min-width: 0;
+      background: none;
+      border: 0;
+      outline: 0;
+      color: var(--text);
+      font: inherit;
+      font-size: .95rem;
+    }
+    .search input::placeholder { color: var(--muted); }
+
+    .header-actions { display: flex; align-items: center; gap: 12px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 40px;
+      padding: 0 18px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: .95rem;
+      transition: transform .15s, background .2s;
+    }
+    .btn:active { transform: scale(.97); }
+    .btn-ghost { border: 1px solid rgba(255, 255, 255, 0.2); }
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.06); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { filter: brightness(1.1); }
+
     /* ---------- Layout ---------- */
     .layout {
       position: fixed;
@@ -95,7 +136,6 @@
     }
 
     .nav-item {
-      width: 100%;
       display: flex;
       align-items: center;
       gap: 14px;
@@ -103,7 +143,6 @@
       border-radius: 10px;
       font-weight: 600;
       font-size: 1.02rem;
-      text-align: left;
       color: var(--text);
       transition: background .2s;
     }
@@ -128,31 +167,15 @@
     }
 
     /* ---------- Feed ---------- */
-    .feedwrap {
+    .feed {
       flex: 1;
       min-width: 0;
-      position: relative;
+      display: grid;
+      place-items: center;
+      padding: 16px;
       background:
         radial-gradient(60% 50% at 50% 40%, rgba(255, 59, 107, 0.10), transparent 70%),
         radial-gradient(50% 40% at 70% 70%, rgba(46, 230, 214, 0.08), transparent 70%);
-    }
-
-    .feed {
-      height: 100%;
-      overflow-y: auto;
-      scroll-snap-type: y mandatory;
-      overscroll-behavior: contain;
-      scrollbar-width: none;
-    }
-    .feed::-webkit-scrollbar { display: none; }
-
-    .slide {
-      height: 100%;
-      padding: 16px;
-      display: grid;
-      place-items: center;
-      scroll-snap-align: center;
-      scroll-snap-stop: always;
     }
 
     .stage {
@@ -163,6 +186,7 @@
     }
 
     .card {
+      --ar: 0.5625;
       position: relative;
       width: min(100%, calc((100dvh - var(--header-h) - var(--nav-h) - 48px) * var(--ar)));
       aspect-ratio: var(--ar);
@@ -244,6 +268,7 @@
       z-index: 3;
       pointer-events: none;
     }
+    .info > * { pointer-events: auto; }
     .author { font-weight: 700; font-size: 1.05rem; text-shadow: 0 1px 6px rgba(0,0,0,.6); }
     .caption { margin-top: 6px; font-size: .93rem; line-height: 1.4; text-shadow: 0 1px 6px rgba(0,0,0,.6); }
     .caption .tag { font-weight: 700; }
@@ -324,7 +349,7 @@
       place-items: center;
       background: var(--accent);
       color: #fff;
-      transition: background .2s, color .2s;
+      transition: background .2s, transform .2s;
     }
     .follow-plus.on { background: #fff; color: var(--accent); }
 
@@ -342,23 +367,9 @@
     .action:active .icon { transform: scale(.9); }
     .action .count { font-size: .8rem; font-weight: 600; color: var(--muted); }
     .action.liked .icon { color: var(--accent); }
+    .action.liked .icon svg { fill: var(--accent); }
     .action.pop .icon { animation: pop .35s ease; }
     @keyframes pop { 40% { transform: scale(1.25); } }
-
-    /* ---------- Up / down pager (desktop) ---------- */
-    .pager {
-      position: absolute;
-      right: 20px;
-      top: 50%;
-      transform: translateY(-50%);
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      z-index: 6;
-    }
-    .pager .round-btn { width: 46px; height: 46px; background: var(--panel-2); }
-    .pager .round-btn:hover { background: #3a3a3e; }
-    .pager .round-btn:disabled { opacity: .35; cursor: default; }
 
     /* ---------- Toast ---------- */
     .toast {
@@ -395,10 +406,11 @@
       :root { --header-h: 56px; --nav-h: 58px; }
 
       .header { padding: 0 12px; }
-      .sidebar, .pager { display: none; }
+      .search, .btn-ghost { display: none; }
+      .sidebar { display: none; }
 
       .layout { inset: var(--header-h) 0 var(--nav-h) 0; }
-      .slide { padding: 0; }
+      .feed { padding: 0; }
       .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
 
       .card {
@@ -431,7 +443,7 @@
         border-top: 1px solid rgba(255, 255, 255, 0.08);
         z-index: 20;
       }
-      .bottom-nav button {
+      .bottom-nav a {
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -440,7 +452,7 @@
         font-weight: 600;
         color: var(--muted);
       }
-      .bottom-nav button.active { color: var(--text); }
+      .bottom-nav a.active { color: var(--text); }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -452,9 +464,22 @@
 
   <!-- Header -->
   <header class="header">
-    <div class="logo">
+    <a class="logo" href="/" aria-label="MrJones home">
       <span class="logo-mark">M</span>
       <span>MrJones</span>
+    </a>
+
+    <label class="search">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" placeholder="Search" aria-label="Search">
+    </label>
+
+    <div class="header-actions">
+      <button class="btn btn-ghost" data-toast="Uploads aren't available yet">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        Upload
+      </button>
+      <button class="btn btn-primary" data-toast="Log in isn't available yet">Log in</button>
     </div>
   </header>
 
@@ -462,82 +487,49 @@
 
     <!-- Sidebar -->
     <nav class="sidebar" aria-label="Main">
-      <button type="button" class="nav-item active" data-go="top">
+      <a class="nav-item active" href="#">
         <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 3 10.5V21h6.5v-6h5v6H21V10.5L12 3Z"/></svg>
         <span>For You</span>
-      </button>
-      <button type="button" class="nav-item" data-toast="Following is coming soon">
+      </a>
+      <a class="nav-item" href="#" data-toast="Following is coming soon">
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M18 8v6M15 11h6"/></svg>
         <span>Following</span>
-      </button>
-      <button type="button" class="nav-item" data-toast="Explore is coming soon">
+      </a>
+      <a class="nav-item" href="#" data-toast="Explore is coming soon">
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/></svg>
         <span>Explore</span>
-      </button>
-      <button type="button" class="nav-item" data-toast="Profile is coming soon">
+      </a>
+      <a class="nav-item" href="#" data-toast="Profile is coming soon">
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7"/></svg>
         <span>Profile</span>
-      </button>
+      </a>
 
       <div class="side-card">
         <strong>Welcome</strong>
-        Scroll for the next video, tap to play or pause, and drag the bar at the bottom to skip around.
+        Tap the video to play or pause, and drag the bar at the bottom to skip around.
       </div>
 
       <p class="side-footer">&copy; <span id="year"></span> MrJones</p>
     </nav>
 
     <!-- Feed -->
-    <main class="feedwrap">
-      <div class="feed" id="feed" aria-label="Video feed"></div>
-
-      <div class="pager" aria-label="Previous and next video">
-        <button type="button" class="round-btn" id="upBtn" aria-label="Previous video" disabled>
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>
-        </button>
-        <button type="button" class="round-btn" id="downBtn" aria-label="Next video">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-        </button>
-      </div>
-    </main>
-  </div>
-
-  <!-- Bottom nav (mobile) -->
-  <nav class="bottom-nav" aria-label="Main mobile">
-    <button type="button" class="active" data-go="top">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 3 10.5V21h6.5v-6h5v6H21V10.5L12 3Z"/></svg>
-      For You
-    </button>
-    <button type="button" data-toast="Explore is coming soon">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/></svg>
-      Explore
-    </button>
-    <button type="button" data-toast="Profile is coming soon">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7"/></svg>
-      Profile
-    </button>
-  </nav>
-
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-  <!-- One slide. The script clones this for every video in the endless feed. -->
-  <template id="slideTpl">
-    <section class="slide" aria-label="Video">
+    <main class="feed">
       <div class="stage">
 
-        <article class="card paused">
-          <video class="js-video" playsinline loop muted preload="none">
+        <article class="card paused" id="card" aria-label="Video player">
+          <video id="video" playsinline loop muted preload="metadata">
+            <source src="Content/4992.MP4" type="video/mp4">
             Your browser doesn't support the video tag.
           </video>
 
           <div class="shade"></div>
 
           <div class="top-controls">
-            <button type="button" class="round-btn js-mute" aria-label="Unmute">
-              <svg class="ico-muted" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z" fill="#fff"/><path d="m16 9 5 6M21 9l-5 6"/></svg>
-              <svg class="ico-sound hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z" fill="#fff"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+            <button class="round-btn" id="muteBtn" aria-label="Unmute">
+              <svg id="icoMuted" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z" fill="#fff"/><path d="m16 9 5 6M21 9l-5 6"/></svg>
+              <svg id="icoSound" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><path d="M11 5 6 9H3v6h3l5 4V5Z" fill="#fff"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
             </button>
-            <button type="button" class="round-btn js-fs" aria-label="Fullscreen">
+            <button class="round-btn" id="fsBtn" aria-label="Fullscreen">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
             </button>
           </div>
@@ -547,351 +539,246 @@
           </div>
 
           <div class="info">
-            <div class="author js-author"></div>
-            <p class="caption js-caption"></p>
+            <div class="author" id="author">@mrjones</div>
+            <p class="caption" id="caption"></p>
             <div class="music">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="3"/><circle cx="17.5" cy="16" r="3"/></svg>
-              <div class="marquee"><span class="js-music"></span></div>
+              <div class="marquee"><span id="music"></span></div>
             </div>
           </div>
 
-          <div class="progress js-progress" role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
-            <div class="track"><div class="bar js-bar"></div></div>
+          <div class="progress" id="progress" role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+            <div class="track"><div class="bar" id="bar"></div></div>
           </div>
         </article>
 
         <aside class="rail" aria-label="Actions">
           <div class="avatar-wrap">
-            <div class="avatar js-avatar"></div>
-            <button type="button" class="follow-plus js-follow" aria-label="Follow">
-              <svg class="ico-plus" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-              <svg class="ico-check hidden" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>
+            <div class="avatar" id="avatar">M</div>
+            <button class="follow-plus" id="followBtn" aria-label="Follow">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
             </button>
           </div>
 
-          <button type="button" class="action js-like" aria-label="Like">
+          <button class="action" id="likeBtn" aria-label="Like">
             <span class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.3 2.8 4.5 6.5 4.5c2 0 3.7 1.1 5.5 3 1.8-1.9 3.5-3 5.5-3 3.7 0 5.6 3.8 4.1 7.3C19.5 16.4 12 21 12 21Z"/></svg></span>
-            <span class="count js-like-count">0</span>
+            <span class="count" id="likeCount">0</span>
           </button>
 
-          <button type="button" class="action js-comment" aria-label="Comments">
+          <button class="action" id="commentBtn" aria-label="Comments">
             <span class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/></svg></span>
             <span class="count">0</span>
           </button>
 
-          <button type="button" class="action js-save" aria-label="Save">
+          <button class="action" id="saveBtn" aria-label="Save">
             <span class="icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1Z"/></svg></span>
-            <span class="count js-save-count">0</span>
+            <span class="count" id="saveCount">0</span>
           </button>
 
-          <button type="button" class="action js-share" aria-label="Share">
+          <button class="action" id="shareBtn" aria-label="Share">
             <span class="icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m21 11-8-8v5C6 9 3 13 2 20c2.5-3.5 6-5 11-5v5l8-9Z"/></svg></span>
             <span class="count">Share</span>
           </button>
         </aside>
 
       </div>
-    </section>
-  </template>
+    </main>
+  </div>
+
+  <!-- Bottom nav (mobile) -->
+  <nav class="bottom-nav" aria-label="Main mobile">
+    <a href="#" class="active">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 3 10.5V21h6.5v-6h5v6H21V10.5L12 3Z"/></svg>
+      For You
+    </a>
+    <a href="#" data-toast="Explore is coming soon">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/></svg>
+      Explore
+    </a>
+    <a href="#" data-toast="Profile is coming soon">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7"/></svg>
+      Profile
+    </a>
+  </nav>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
-    (function () {
-      "use strict";
+    // ---- Edit these to personalize the page ----
+    const CONFIG = {
+      username: "@mrjones",
+      caption: "Check this out!",
+      tags: ["#video", "#fyp"],
+      music: "Original sound - mrjones",
+      startingLikes: 0
+    };
 
-      // ---- Edit these to personalize the page ----
-      var CONFIG = {
-        username: "@mrjones",
-        caption: "Check this out!",
-        tags: ["#video", "#fyp"],
-        music: "Original sound - mrjones",
-        videoSrc: "Content/4992.MP4"
-      };
-      var BATCH = 5; // how many slides to add each time the end gets close
+    const $ = (id) => document.getElementById(id);
+    const card = $("card"), video = $("video"), bar = $("bar"), progress = $("progress");
+    const toastEl = $("toast");
+    let toastTimer;
 
-      // If this page is loaded inside someone else's page, hide it.
-      if (window.top !== window.self) document.documentElement.classList.add("framed");
+    function toast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2200);
+    }
 
-      function $(id) { return document.getElementById(id); }
-      function q(root, sel) { return root.querySelector(sel); }
+    function formatCount(n) {
+      if (n >= 1e6) return (n / 1e6).toFixed(1).replace(/\.0$/, "") + "M";
+      if (n >= 1e3) return (n / 1e3).toFixed(1).replace(/\.0$/, "") + "K";
+      return String(n);
+    }
 
-      var feed = $("feed");
-      var tpl = $("slideTpl");
-      var toastEl = $("toast");
-      var upBtn = $("upBtn");
-      var downBtn = $("downBtn");
-      var root = document.documentElement;
-      var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // ---- Fill in text from CONFIG ----
+    $("author").textContent = CONFIG.username;
+    $("avatar").textContent = CONFIG.username.replace("@", "").charAt(0).toUpperCase() || "M";
+    $("music").textContent = CONFIG.music;
+    const cap = $("caption");
+    cap.append(CONFIG.caption + " ");
+    CONFIG.tags.forEach((t, i) => {
+      const s = document.createElement("span");
+      s.className = "tag";
+      s.textContent = t;
+      cap.append(s);
+      if (i < CONFIG.tags.length - 1) cap.append(" ");
+    });
+    $("year").textContent = new Date().getFullYear();
 
-      var slides = [];
-      var indexOf = new Map();
-      var active = -1;
-      var muted = true;
-      var toastTimer;
+    // ---- Match the card to the video's real shape ----
+    video.addEventListener("loadedmetadata", () => {
+      if (!video.videoWidth || !video.videoHeight) return;
+      const ratio = video.videoWidth / video.videoHeight;
+      const clamped = Math.min(Math.max(ratio, 0.5), 1.8);
+      card.style.setProperty("--ar", clamped);
+    });
 
-      // Everything below writes text with textContent / classList only.
-      // Nothing here ever builds HTML from a string, and the page has no inputs.
+    // ---- Play / pause ----
+    function syncPaused() { card.classList.toggle("paused", video.paused); }
+    video.addEventListener("play", syncPaused);
+    video.addEventListener("pause", syncPaused);
 
-      function toast(msg) {
-        toastEl.textContent = msg;
-        toastEl.classList.add("show");
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 2200);
+    function togglePlay() {
+      if (video.paused) video.play().catch(() => {});
+      else video.pause();
+    }
+    card.addEventListener("click", (e) => {
+      if (e.target.closest("button") || e.target.closest(".progress")) return;
+      togglePlay();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.code === "Space" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) {
+        e.preventDefault();
+        togglePlay();
       }
+    });
 
-      function formatCount(n) {
-        if (n >= 1e6) return (n / 1e6).toFixed(1).replace(/\.0$/, "") + "M";
-        if (n >= 1e3) return (n / 1e3).toFixed(1).replace(/\.0$/, "") + "K";
-        return String(n);
+    // Try to autoplay (muted so browsers allow it)
+    video.play().catch(() => syncPaused());
+
+    // ---- Mute ----
+    const muteBtn = $("muteBtn");
+    function syncMute() {
+      $("icoMuted").style.display = video.muted ? "block" : "none";
+      $("icoSound").style.display = video.muted ? "none" : "block";
+      muteBtn.setAttribute("aria-label", video.muted ? "Unmute" : "Mute");
+    }
+    muteBtn.addEventListener("click", () => { video.muted = !video.muted; syncMute(); });
+    syncMute();
+
+    // ---- Fullscreen ----
+    $("fsBtn").addEventListener("click", () => {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (card.requestFullscreen) card.requestFullscreen();
+      else if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
+    });
+
+    // ---- Progress bar ----
+    video.addEventListener("timeupdate", () => {
+      if (!video.duration) return;
+      const pct = (video.currentTime / video.duration) * 100;
+      bar.style.width = pct + "%";
+      progress.setAttribute("aria-valuenow", Math.round(pct));
+    });
+
+    function seekFromEvent(e) {
+      const rect = progress.getBoundingClientRect();
+      const x = Math.min(Math.max(e.clientX - rect.left, 0), rect.width);
+      if (video.duration) video.currentTime = (x / rect.width) * video.duration;
+    }
+    let dragging = false;
+    progress.addEventListener("pointerdown", (e) => {
+      dragging = true;
+      progress.setPointerCapture(e.pointerId);
+      seekFromEvent(e);
+    });
+    progress.addEventListener("pointermove", (e) => { if (dragging) seekFromEvent(e); });
+    progress.addEventListener("pointerup", () => { dragging = false; });
+    progress.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") video.currentTime += 5;
+      if (e.key === "ArrowLeft") video.currentTime -= 5;
+    });
+
+    // ---- Like / save / follow ----
+    let likes = CONFIG.startingLikes, liked = false;
+    const likeBtn = $("likeBtn");
+    $("likeCount").textContent = formatCount(likes);
+    likeBtn.addEventListener("click", () => {
+      liked = !liked;
+      likes += liked ? 1 : -1;
+      likeBtn.classList.toggle("liked", liked);
+      $("likeCount").textContent = formatCount(likes);
+      likeBtn.classList.remove("pop");
+      void likeBtn.offsetWidth;
+      likeBtn.classList.add("pop");
+    });
+
+    let saves = 0, saved = false;
+    const saveBtn = $("saveBtn");
+    saveBtn.addEventListener("click", () => {
+      saved = !saved;
+      saves += saved ? 1 : -1;
+      saveBtn.classList.toggle("liked", saved);
+      $("saveCount").textContent = formatCount(saves);
+      if (saved) toast("Saved");
+    });
+
+    const followBtn = $("followBtn");
+    let following = false;
+    followBtn.addEventListener("click", () => {
+      following = !following;
+      followBtn.classList.toggle("on", following);
+      followBtn.innerHTML = following
+        ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>'
+        : '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>';
+      toast(following ? "Following " + CONFIG.username : "Unfollowed");
+    });
+
+    $("commentBtn").addEventListener("click", () => toast("Comments are coming soon"));
+
+    // ---- Share ----
+    $("shareBtn").addEventListener("click", async () => {
+      const data = { title: document.title, url: location.href };
+      try {
+        if (navigator.share) { await navigator.share(data); return; }
+        await navigator.clipboard.writeText(location.href);
+        toast("Link copied");
+      } catch (err) {
+        toast("Couldn't share the link");
       }
+    });
 
-      $("year").textContent = String(new Date().getFullYear());
-
-      // ---------- Building slides ----------
-      function makeSlide(i) {
-        var el = tpl.content.firstElementChild.cloneNode(true);
-        var s = {
-          el: el,
-          card: q(el, ".card"),
-          video: q(el, ".js-video"),
-          bar: q(el, ".js-bar"),
-          progress: q(el, ".js-progress"),
-          likeBtn: q(el, ".js-like"),
-          likeCount: q(el, ".js-like-count"),
-          saveBtn: q(el, ".js-save"),
-          saveCount: q(el, ".js-save-count"),
-          followBtn: q(el, ".js-follow"),
-          muteBtn: q(el, ".js-mute"),
-          loaded: false,
-          liked: false, likes: 0,
-          saved: false, saves: 0,
-          following: false
-        };
-
-        q(el, ".js-author").textContent = CONFIG.username;
-        q(el, ".js-avatar").textContent = (CONFIG.username.replace("@", "").charAt(0) || "M").toUpperCase();
-        q(el, ".js-music").textContent = CONFIG.music;
-        var cap = q(el, ".js-caption");
-        cap.appendChild(document.createTextNode(CONFIG.caption + " "));
-        CONFIG.tags.forEach(function (t, n) {
-          var span = document.createElement("span");
-          span.className = "tag";
-          span.textContent = t;
-          cap.appendChild(span);
-          if (n < CONFIG.tags.length - 1) cap.appendChild(document.createTextNode(" "));
-        });
-
-        wireSlide(s);
-        indexOf.set(el, i);
-        slides.push(s);
-        feed.appendChild(el);
-        observer.observe(el);
-        syncMuteIcon(s);
-      }
-
-      function addSlides(n) {
-        var start = slides.length;
-        for (var k = 0; k < n; k++) makeSlide(start + k);
-      }
-
-      // ---------- Loading / unloading video (keeps memory low in an endless feed) ----------
-      function setLoaded(s, on) {
-        if (on && !s.loaded) {
-          s.video.src = CONFIG.videoSrc;
-          s.loaded = true;
-        } else if (!on && s.loaded) {
-          s.video.pause();
-          s.video.removeAttribute("src");
-          s.video.load();
-          s.loaded = false;
-          s.card.classList.add("paused");
-          s.bar.style.width = "0%";
-        }
-      }
-
-      function setActive(idx) {
-        if (idx === active) return;
-        var prev = slides[active];
-        if (prev) {
-          prev.video.pause();
-          try { prev.video.currentTime = 0; } catch (e) { /* not loaded yet */ }
-        }
-        active = idx;
-
-        for (var j = 0; j < slides.length; j++) {
-          setLoaded(slides[j], Math.abs(j - idx) <= 1);
-        }
-
-        var cur = slides[idx];
-        cur.video.muted = muted;
-        var p = cur.video.play();
-        if (p && p.catch) p.catch(function () { syncPaused(cur); });
-
-        if (idx >= slides.length - 3) addSlides(BATCH);
-
-        upBtn.disabled = idx === 0;
-      }
-
-      var observer = new IntersectionObserver(function (entries) {
-        entries.forEach(function (e) {
-          if (e.isIntersecting && e.intersectionRatio >= 0.6) {
-            var idx = indexOf.get(e.target);
-            if (typeof idx === "number") setActive(idx);
-          }
-        });
-      }, { root: feed, threshold: [0.6] });
-
-      // ---------- Per-slide behaviour ----------
-      function syncPaused(s) { s.card.classList.toggle("paused", s.video.paused); }
-
-      function syncMuteIcon(s) {
-        q(s.muteBtn, ".ico-muted").classList.toggle("hidden", !muted);
-        q(s.muteBtn, ".ico-sound").classList.toggle("hidden", muted);
-        s.muteBtn.setAttribute("aria-label", muted ? "Unmute" : "Mute");
-      }
-
-      function togglePlay(s) {
-        if (s.video.paused) {
-          var p = s.video.play();
-          if (p && p.catch) p.catch(function () {});
-        } else {
-          s.video.pause();
-        }
-      }
-
-      function wireSlide(s) {
-        var v = s.video;
-
-        v.addEventListener("play", function () { syncPaused(s); });
-        v.addEventListener("pause", function () { syncPaused(s); });
-
-        // Size every card to the video's real shape.
-        v.addEventListener("loadedmetadata", function () {
-          if (!v.videoWidth || !v.videoHeight) return;
-          var ratio = v.videoWidth / v.videoHeight;
-          root.style.setProperty("--ar", String(Math.min(Math.max(ratio, 0.5), 1.8)));
-        });
-
-        v.addEventListener("timeupdate", function () {
-          if (!v.duration) return;
-          var pct = (v.currentTime / v.duration) * 100;
-          s.bar.style.width = pct + "%";
-          s.progress.setAttribute("aria-valuenow", String(Math.round(pct)));
-        });
-
-        s.card.addEventListener("click", function (e) {
-          if (e.target.closest("button") || e.target.closest(".js-progress")) return;
-          togglePlay(s);
-        });
-
-        // Mute applies to every video, and syncs every icon.
-        s.muteBtn.addEventListener("click", function () {
-          muted = !muted;
-          slides.forEach(function (o) { o.video.muted = muted; syncMuteIcon(o); });
-        });
-
-        q(s.el, ".js-fs").addEventListener("click", function () {
-          if (document.fullscreenElement) document.exitFullscreen();
-          else if (s.card.requestFullscreen) s.card.requestFullscreen();
-          else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();
-        });
-
-        // Seek bar
-        var dragging = false;
-        function seek(e) {
-          var rect = s.progress.getBoundingClientRect();
-          var x = Math.min(Math.max(e.clientX - rect.left, 0), rect.width);
-          if (v.duration) v.currentTime = (x / rect.width) * v.duration;
-        }
-        s.progress.addEventListener("pointerdown", function (e) {
-          dragging = true;
-          s.progress.setPointerCapture(e.pointerId);
-          seek(e);
-        });
-        s.progress.addEventListener("pointermove", function (e) { if (dragging) seek(e); });
-        s.progress.addEventListener("pointerup", function () { dragging = false; });
-        s.progress.addEventListener("keydown", function (e) {
-          if (e.key === "ArrowRight") v.currentTime += 5;
-          if (e.key === "ArrowLeft") v.currentTime -= 5;
-        });
-
-        // Like (local to this page only)
-        s.likeBtn.addEventListener("click", function () {
-          s.liked = !s.liked;
-          s.likes += s.liked ? 1 : -1;
-          s.likeBtn.classList.toggle("liked", s.liked);
-          s.likeCount.textContent = formatCount(s.likes);
-          s.likeBtn.classList.remove("pop");
-          void s.likeBtn.offsetWidth;
-          s.likeBtn.classList.add("pop");
-        });
-
-        s.saveBtn.addEventListener("click", function () {
-          s.saved = !s.saved;
-          s.saves += s.saved ? 1 : -1;
-          s.saveBtn.classList.toggle("liked", s.saved);
-          s.saveCount.textContent = formatCount(s.saves);
-          if (s.saved) toast("Saved");
-        });
-
-        s.followBtn.addEventListener("click", function () {
-          s.following = !s.following;
-          s.followBtn.classList.toggle("on", s.following);
-          q(s.followBtn, ".ico-plus").classList.toggle("hidden", s.following);
-          q(s.followBtn, ".ico-check").classList.toggle("hidden", !s.following);
-          toast(s.following ? "Following " + CONFIG.username : "Unfollowed");
-        });
-
-        q(s.el, ".js-comment").addEventListener("click", function () {
-          toast("Comments are coming soon");
-        });
-
-        q(s.el, ".js-share").addEventListener("click", function () {
-          // Only ever shares this page's plain address, never anything from the URL's query or hash.
-          var url = location.origin + location.pathname;
-          if (navigator.share) {
-            navigator.share({ title: document.title, url: url }).catch(function () {});
-          } else if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(url).then(
-              function () { toast("Link copied"); },
-              function () { toast("Couldn't copy the link"); }
-            );
-          } else {
-            toast("Couldn't copy the link");
-          }
-        });
-      }
-
-      // ---------- Scrolling between videos ----------
-      function goTo(idx) {
-        if (idx < 0) return;
-        if (idx >= slides.length) addSlides(BATCH);
-        feed.scrollTo({ top: idx * feed.clientHeight, behavior: reduceMotion ? "auto" : "smooth" });
-      }
-
-      upBtn.addEventListener("click", function () { goTo(active - 1); });
-      downBtn.addEventListener("click", function () { goTo(active + 1); });
-
-      document.addEventListener("keydown", function (e) {
-        if (e.key === "ArrowDown") { e.preventDefault(); goTo(active + 1); }
-        else if (e.key === "ArrowUp") { e.preventDefault(); goTo(active - 1); }
-        else if (e.code === "Space" && slides[active]) {
-          e.preventDefault();
-          togglePlay(slides[active]);
-        }
+    // ---- Placeholder buttons / links ----
+    document.querySelectorAll("[data-toast]").forEach((el) => {
+      el.addEventListener("click", (e) => {
+        e.preventDefault();
+        toast(el.dataset.toast);
       });
-
-      // ---------- Menu buttons ----------
-      document.querySelectorAll("[data-toast]").forEach(function (el) {
-        el.addEventListener("click", function () { toast(el.getAttribute("data-toast")); });
-      });
-      document.querySelectorAll('[data-go="top"]').forEach(function (el) {
-        el.addEventListener("click", function () { goTo(0); });
-      });
-
-      // ---------- Start ----------
-      addSlides(BATCH);
-      setActive(0);
-    })();
+    });
+    document.querySelectorAll('a[href="#"]').forEach((a) => {
+      a.addEventListener("click", (e) => e.preventDefault());
+    });
   </script>
 </body>
 </html>
