@@ -166,16 +166,29 @@
       color: #6b6b72;
     }
 
-    /* ---------- Feed ---------- */
+    /* ---------- Feed (infinite vertical scroller) ---------- */
     .feed {
       flex: 1;
       min-width: 0;
-      display: grid;
-      place-items: center;
-      padding: 16px;
+      height: 100%;
+      overflow-y: scroll;
+      overscroll-behavior: contain;
+      scroll-snap-type: y mandatory;
+      scrollbar-width: none;
       background:
         radial-gradient(60% 50% at 50% 40%, rgba(255, 59, 107, 0.10), transparent 70%),
         radial-gradient(50% 40% at 70% 70%, rgba(46, 230, 214, 0.08), transparent 70%);
+    }
+    .feed::-webkit-scrollbar { display: none; }
+    .feed.no-snap { scroll-snap-type: none; }
+
+    .slide {
+      height: 100%;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      display: grid;
+      place-items: center;
+      padding: 16px;
     }
 
     .stage {
@@ -410,7 +423,7 @@
       .sidebar { display: none; }
 
       .layout { inset: var(--header-h) 0 var(--nav-h) 0; }
-      .feed { padding: 0; }
+      .slide { padding: 0; }
       .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
 
       .card {
@@ -506,83 +519,14 @@
 
       <div class="side-card">
         <strong>Welcome</strong>
-        Tap the video to play or pause, and drag the bar at the bottom to skip around.
+        Scroll to keep watching, tap the video to play or pause, and drag the bar at the bottom to skip around.
       </div>
 
       <p class="side-footer">&copy; <span id="year"></span> MrJones</p>
     </nav>
 
-    <!-- Feed -->
-    <main class="feed">
-      <div class="stage">
-
-        <article class="card paused" id="card" aria-label="Video player">
-          <video id="video" playsinline loop muted preload="metadata">
-            <source src="Content/4992.MP4" type="video/mp4">
-            Your browser doesn't support the video tag.
-          </video>
-
-          <div class="shade"></div>
-
-          <div class="top-controls">
-            <button class="round-btn" id="muteBtn" aria-label="Unmute">
-              <svg id="icoMuted" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z" fill="#fff"/><path d="m16 9 5 6M21 9l-5 6"/></svg>
-              <svg id="icoSound" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><path d="M11 5 6 9H3v6h3l5 4V5Z" fill="#fff"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
-            </button>
-            <button class="round-btn" id="fsBtn" aria-label="Fullscreen">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
-            </button>
-          </div>
-
-          <div class="play-flash" aria-hidden="true">
-            <span><svg width="38" height="38" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7L8 5Z"/></svg></span>
-          </div>
-
-          <div class="info">
-            <div class="author" id="author">@mrjones</div>
-            <p class="caption" id="caption"></p>
-            <div class="music">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="3"/><circle cx="17.5" cy="16" r="3"/></svg>
-              <div class="marquee"><span id="music"></span></div>
-            </div>
-          </div>
-
-          <div class="progress" id="progress" role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
-            <div class="track"><div class="bar" id="bar"></div></div>
-          </div>
-        </article>
-
-        <aside class="rail" aria-label="Actions">
-          <div class="avatar-wrap">
-            <div class="avatar" id="avatar">M</div>
-            <button class="follow-plus" id="followBtn" aria-label="Follow">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-            </button>
-          </div>
-
-          <button class="action" id="likeBtn" aria-label="Like">
-            <span class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.3 2.8 4.5 6.5 4.5c2 0 3.7 1.1 5.5 3 1.8-1.9 3.5-3 5.5-3 3.7 0 5.6 3.8 4.1 7.3C19.5 16.4 12 21 12 21Z"/></svg></span>
-            <span class="count" id="likeCount">0</span>
-          </button>
-
-          <button class="action" id="commentBtn" aria-label="Comments">
-            <span class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/></svg></span>
-            <span class="count">0</span>
-          </button>
-
-          <button class="action" id="saveBtn" aria-label="Save">
-            <span class="icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1Z"/></svg></span>
-            <span class="count" id="saveCount">0</span>
-          </button>
-
-          <button class="action" id="shareBtn" aria-label="Share">
-            <span class="icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m21 11-8-8v5C6 9 3 13 2 20c2.5-3.5 6-5 11-5v5l8-9Z"/></svg></span>
-            <span class="count">Share</span>
-          </button>
-        </aside>
-
-      </div>
-    </main>
+    <!-- Feed: slides are generated by script and loop forever -->
+    <main class="feed" id="feed" aria-label="Video feed"></main>
   </div>
 
   <!-- Bottom nav (mobile) -->
@@ -603,6 +547,80 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <!-- Slide template (cloned for the infinite loop) -->
+  <template id="slideTpl">
+    <section class="slide">
+      <div class="stage">
+
+        <article class="card paused" aria-label="Video player">
+          <video playsinline loop muted preload="auto">
+            <source src="Content/4992.MP4" type="video/mp4">
+            Your browser doesn't support the video tag.
+          </video>
+
+          <div class="shade"></div>
+
+          <div class="top-controls">
+            <button class="round-btn mute-btn" aria-label="Unmute">
+              <svg class="ico-muted" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z" fill="#fff"/><path d="m16 9 5 6M21 9l-5 6"/></svg>
+              <svg class="ico-sound" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><path d="M11 5 6 9H3v6h3l5 4V5Z" fill="#fff"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+            </button>
+            <button class="round-btn fs-btn" aria-label="Fullscreen">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+            </button>
+          </div>
+
+          <div class="play-flash" aria-hidden="true">
+            <span><svg width="38" height="38" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7L8 5Z"/></svg></span>
+          </div>
+
+          <div class="info">
+            <div class="author"></div>
+            <p class="caption"></p>
+            <div class="music">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="3"/><circle cx="17.5" cy="16" r="3"/></svg>
+              <div class="marquee"><span class="music-text"></span></div>
+            </div>
+          </div>
+
+          <div class="progress" role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+            <div class="track"><div class="bar"></div></div>
+          </div>
+        </article>
+
+        <aside class="rail" aria-label="Actions">
+          <div class="avatar-wrap">
+            <div class="avatar">M</div>
+            <button class="follow-plus" aria-label="Follow">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+          </div>
+
+          <button class="action like-btn" aria-label="Like">
+            <span class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.3 2.8 4.5 6.5 4.5c2 0 3.7 1.1 5.5 3 1.8-1.9 3.5-3 5.5-3 3.7 0 5.6 3.8 4.1 7.3C19.5 16.4 12 21 12 21Z"/></svg></span>
+            <span class="count like-count">0</span>
+          </button>
+
+          <button class="action comment-btn" aria-label="Comments">
+            <span class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/></svg></span>
+            <span class="count">0</span>
+          </button>
+
+          <button class="action save-btn" aria-label="Save">
+            <span class="icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1Z"/></svg></span>
+            <span class="count save-count">0</span>
+          </button>
+
+          <button class="action share-btn" aria-label="Share">
+            <span class="icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m21 11-8-8v5C6 9 3 13 2 20c2.5-3.5 6-5 11-5v5l8-9Z"/></svg></span>
+            <span class="count">Share</span>
+          </button>
+        </aside>
+
+      </div>
+    </section>
+  </template>
+
   <script>
     // ---- Edit these to personalize the page ----
     const CONFIG = {
@@ -614,7 +632,7 @@
     };
 
     const $ = (id) => document.getElementById(id);
-    const card = $("card"), video = $("video"), bar = $("bar"), progress = $("progress");
+    const feed = $("feed");
     const toastEl = $("toast");
     let toastTimer;
 
@@ -631,141 +649,285 @@
       return String(n);
     }
 
-    // ---- Fill in text from CONFIG ----
-    $("author").textContent = CONFIG.username;
-    $("avatar").textContent = CONFIG.username.replace("@", "").charAt(0).toUpperCase() || "M";
-    $("music").textContent = CONFIG.music;
-    const cap = $("caption");
-    cap.append(CONFIG.caption + " ");
-    CONFIG.tags.forEach((t, i) => {
-      const s = document.createElement("span");
-      s.className = "tag";
-      s.textContent = t;
-      cap.append(s);
-      if (i < CONFIG.tags.length - 1) cap.append(" ");
-    });
     $("year").textContent = new Date().getFullYear();
 
-    // ---- Match the card to the video's real shape ----
-    video.addEventListener("loadedmetadata", () => {
-      if (!video.videoWidth || !video.videoHeight) return;
-      const ratio = video.videoWidth / video.videoHeight;
-      const clamped = Math.min(Math.max(ratio, 0.5), 1.8);
-      card.style.setProperty("--ar", clamped);
-    });
+    // =====================================================
+    //  Shared state (every slide is the same video, so the
+    //  like / save / follow / mute state is shared too)
+    // =====================================================
+    const state = {
+      muted: true,
+      likes: CONFIG.startingLikes, liked: false,
+      saves: 0, saved: false,
+      following: false
+    };
 
-    // ---- Play / pause ----
-    function syncPaused() { card.classList.toggle("paused", video.paused); }
-    video.addEventListener("play", syncPaused);
-    video.addEventListener("pause", syncPaused);
+    const PLUS = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>';
+    const CHECK = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>';
 
-    function togglePlay() {
-      if (video.paused) video.play().catch(() => {});
-      else video.pause();
+    // ---- Build slides ----
+    // 3 identical slides. We always sit on the middle one; when the
+    // user lands on the first or last, we silently jump back to the
+    // middle. Since they're identical, the loop never ends.
+    const SLIDE_COUNT = 3;
+    const tpl = $("slideTpl");
+    const slides = [];
+
+    function buildSlide() {
+      const el = tpl.content.firstElementChild.cloneNode(true);
+      const q = (s) => el.querySelector(s);
+      const s = {
+        el,
+        card: q(".card"),
+        video: q("video"),
+        bar: q(".bar"),
+        progress: q(".progress"),
+        muteBtn: q(".mute-btn"),
+        icoMuted: q(".ico-muted"),
+        icoSound: q(".ico-sound"),
+        likeBtn: q(".like-btn"),
+        likeCount: q(".like-count"),
+        saveBtn: q(".save-btn"),
+        saveCount: q(".save-count"),
+        followBtn: q(".follow-plus")
+      };
+
+      // text from CONFIG
+      q(".author").textContent = CONFIG.username;
+      q(".avatar").textContent = CONFIG.username.replace("@", "").charAt(0).toUpperCase() || "M";
+      q(".music-text").textContent = CONFIG.music;
+      const cap = q(".caption");
+      cap.append(CONFIG.caption + " ");
+      CONFIG.tags.forEach((t, i) => {
+        const span = document.createElement("span");
+        span.className = "tag";
+        span.textContent = t;
+        cap.append(span);
+        if (i < CONFIG.tags.length - 1) cap.append(" ");
+      });
+
+      // match card to the video's real shape
+      s.video.addEventListener("loadedmetadata", () => {
+        if (!s.video.videoWidth || !s.video.videoHeight) return;
+        const ratio = s.video.videoWidth / s.video.videoHeight;
+        s.card.style.setProperty("--ar", Math.min(Math.max(ratio, 0.5), 1.8));
+      });
+
+      // play / pause UI
+      const syncPaused = () => s.card.classList.toggle("paused", s.video.paused);
+      s.video.addEventListener("play", syncPaused);
+      s.video.addEventListener("pause", syncPaused);
+
+      s.card.addEventListener("click", (e) => {
+        if (e.target.closest("button") || e.target.closest(".progress")) return;
+        togglePlay(s);
+      });
+
+      // mute
+      s.muteBtn.addEventListener("click", () => {
+        state.muted = !state.muted;
+        syncMuteAll();
+        // unmuting is a user gesture, so make sure the active video keeps playing
+        if (active && !active.video.paused === false && !state.muted) active.video.play().catch(() => {});
+      });
+
+      // fullscreen
+      q(".fs-btn").addEventListener("click", () => {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else if (s.card.requestFullscreen) s.card.requestFullscreen();
+        else if (s.video.webkitEnterFullscreen) s.video.webkitEnterFullscreen();
+      });
+
+      // progress bar
+      s.video.addEventListener("timeupdate", () => {
+        if (!s.video.duration) return;
+        const pct = (s.video.currentTime / s.video.duration) * 100;
+        s.bar.style.width = pct + "%";
+        s.progress.setAttribute("aria-valuenow", Math.round(pct));
+      });
+      const seekFromEvent = (e) => {
+        const rect = s.progress.getBoundingClientRect();
+        const x = Math.min(Math.max(e.clientX - rect.left, 0), rect.width);
+        if (s.video.duration) s.video.currentTime = (x / rect.width) * s.video.duration;
+      };
+      let dragging = false;
+      s.progress.addEventListener("pointerdown", (e) => {
+        dragging = true;
+        s.progress.setPointerCapture(e.pointerId);
+        seekFromEvent(e);
+      });
+      s.progress.addEventListener("pointermove", (e) => { if (dragging) seekFromEvent(e); });
+      s.progress.addEventListener("pointerup", () => { dragging = false; });
+      s.progress.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight") s.video.currentTime += 5;
+        if (e.key === "ArrowLeft") s.video.currentTime -= 5;
+      });
+
+      // like
+      s.likeBtn.addEventListener("click", () => {
+        state.liked = !state.liked;
+        state.likes += state.liked ? 1 : -1;
+        syncActionsAll();
+        s.likeBtn.classList.remove("pop");
+        void s.likeBtn.offsetWidth;
+        s.likeBtn.classList.add("pop");
+      });
+
+      // save
+      s.saveBtn.addEventListener("click", () => {
+        state.saved = !state.saved;
+        state.saves += state.saved ? 1 : -1;
+        syncActionsAll();
+        if (state.saved) toast("Saved");
+      });
+
+      // follow
+      s.followBtn.addEventListener("click", () => {
+        state.following = !state.following;
+        syncActionsAll();
+        toast(state.following ? "Following " + CONFIG.username : "Unfollowed");
+      });
+
+      q(".comment-btn").addEventListener("click", () => toast("Comments are coming soon"));
+
+      // share
+      q(".share-btn").addEventListener("click", async () => {
+        const data = { title: document.title, url: location.href };
+        try {
+          if (navigator.share) { await navigator.share(data); return; }
+          await navigator.clipboard.writeText(location.href);
+          toast("Link copied");
+        } catch (err) {
+          toast("Couldn't share the link");
+        }
+      });
+
+      return s;
     }
-    card.addEventListener("click", (e) => {
-      if (e.target.closest("button") || e.target.closest(".progress")) return;
-      togglePlay();
-    });
-    document.addEventListener("keydown", (e) => {
-      if (e.code === "Space" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) {
-        e.preventDefault();
-        togglePlay();
+
+    function syncMuteAll() {
+      slides.forEach((s) => {
+        s.video.muted = state.muted;
+        s.icoMuted.style.display = state.muted ? "block" : "none";
+        s.icoSound.style.display = state.muted ? "none" : "block";
+        s.muteBtn.setAttribute("aria-label", state.muted ? "Unmute" : "Mute");
+      });
+    }
+
+    function syncActionsAll() {
+      slides.forEach((s) => {
+        s.likeBtn.classList.toggle("liked", state.liked);
+        s.likeCount.textContent = formatCount(state.likes);
+        s.saveBtn.classList.toggle("liked", state.saved);
+        s.saveCount.textContent = formatCount(state.saves);
+        s.followBtn.classList.toggle("on", state.following);
+        s.followBtn.innerHTML = state.following ? CHECK : PLUS;
+      });
+    }
+
+    function togglePlay(s) {
+      if (s.video.paused) s.video.play().catch(() => {});
+      else s.video.pause();
+    }
+
+    for (let i = 0; i < SLIDE_COUNT; i++) {
+      const s = buildSlide();
+      slides.push(s);
+      feed.appendChild(s.el);
+    }
+    syncMuteAll();
+    syncActionsAll();
+
+    // =====================================================
+    //  Active slide: only the one on screen plays
+    // =====================================================
+    let active = null;
+    let teleporting = false;
+
+    function setActive(s) {
+      if (active === s) return;
+      const prev = active;
+      active = s;
+
+      slides.forEach((o) => { if (o !== s) o.video.pause(); });
+
+      if (prev && teleporting) {
+        // seamless jump: carry on from exactly where the old one was
+        try { s.video.currentTime = prev.video.currentTime; } catch (e) {}
+      } else {
+        // scrolled to a new "post": start from the beginning
+        try { s.video.currentTime = 0; } catch (e) {}
       }
-    });
-
-    // Try to autoplay (muted so browsers allow it)
-    video.play().catch(() => syncPaused());
-
-    // ---- Mute ----
-    const muteBtn = $("muteBtn");
-    function syncMute() {
-      $("icoMuted").style.display = video.muted ? "block" : "none";
-      $("icoSound").style.display = video.muted ? "none" : "block";
-      muteBtn.setAttribute("aria-label", video.muted ? "Unmute" : "Mute");
+      s.video.play().catch(() => {});
     }
-    muteBtn.addEventListener("click", () => { video.muted = !video.muted; syncMute(); });
-    syncMute();
 
-    // ---- Fullscreen ----
-    $("fsBtn").addEventListener("click", () => {
-      if (document.fullscreenElement) document.exitFullscreen();
-      else if (card.requestFullscreen) card.requestFullscreen();
-      else if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
-    });
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting && entry.intersectionRatio >= 0.6) {
+          const s = slides.find((x) => x.el === entry.target);
+          if (s) setActive(s);
+        }
+      });
+    }, { root: feed, threshold: [0.6] });
+    slides.forEach((s) => io.observe(s.el));
 
-    // ---- Progress bar ----
-    video.addEventListener("timeupdate", () => {
-      if (!video.duration) return;
-      const pct = (video.currentTime / video.duration) * 100;
-      bar.style.width = pct + "%";
-      progress.setAttribute("aria-valuenow", Math.round(pct));
-    });
+    // =====================================================
+    //  Infinite loop: re-center whenever we reach an edge
+    // =====================================================
+    const mid = Math.floor(SLIDE_COUNT / 2);
 
-    function seekFromEvent(e) {
-      const rect = progress.getBoundingClientRect();
-      const x = Math.min(Math.max(e.clientX - rect.left, 0), rect.width);
-      if (video.duration) video.currentTime = (x / rect.width) * video.duration;
+    function slideH() { return feed.clientHeight; }
+
+    function centerFeed() {
+      feed.classList.add("no-snap");
+      feed.scrollTop = slideH() * mid;
+      requestAnimationFrame(() => requestAnimationFrame(() => feed.classList.remove("no-snap")));
     }
-    let dragging = false;
-    progress.addEventListener("pointerdown", (e) => {
-      dragging = true;
-      progress.setPointerCapture(e.pointerId);
-      seekFromEvent(e);
-    });
-    progress.addEventListener("pointermove", (e) => { if (dragging) seekFromEvent(e); });
-    progress.addEventListener("pointerup", () => { dragging = false; });
-    progress.addEventListener("keydown", (e) => {
-      if (e.key === "ArrowRight") video.currentTime += 5;
-      if (e.key === "ArrowLeft") video.currentTime -= 5;
-    });
 
-    // ---- Like / save / follow ----
-    let likes = CONFIG.startingLikes, liked = false;
-    const likeBtn = $("likeBtn");
-    $("likeCount").textContent = formatCount(likes);
-    likeBtn.addEventListener("click", () => {
-      liked = !liked;
-      likes += liked ? 1 : -1;
-      likeBtn.classList.toggle("liked", liked);
-      $("likeCount").textContent = formatCount(likes);
-      likeBtn.classList.remove("pop");
-      void likeBtn.offsetWidth;
-      likeBtn.classList.add("pop");
+    function recenterIfNeeded() {
+      const h = slideH();
+      if (!h) return;
+      const idx = Math.round(feed.scrollTop / h);
+      if (idx !== mid) {
+        teleporting = true;
+        centerFeed();
+        setTimeout(() => { teleporting = false; }, 250);
+      }
+    }
+
+    let settleTimer;
+    feed.addEventListener("scroll", () => {
+      clearTimeout(settleTimer);
+      settleTimer = setTimeout(recenterIfNeeded, 120);
+    }, { passive: true });
+    if ("onscrollend" in window) feed.addEventListener("scrollend", recenterIfNeeded);
+
+    window.addEventListener("resize", () => {
+      feed.classList.add("no-snap");
+      feed.scrollTop = slideH() * mid;
+      requestAnimationFrame(() => feed.classList.remove("no-snap"));
     });
 
-    let saves = 0, saved = false;
-    const saveBtn = $("saveBtn");
-    saveBtn.addEventListener("click", () => {
-      saved = !saved;
-      saves += saved ? 1 : -1;
-      saveBtn.classList.toggle("liked", saved);
-      $("saveCount").textContent = formatCount(saves);
-      if (saved) toast("Saved");
+    // start on the middle slide
+    requestAnimationFrame(() => {
+      feed.scrollTop = slideH() * mid;
+      setActive(slides[mid]);
     });
 
-    const followBtn = $("followBtn");
-    let following = false;
-    followBtn.addEventListener("click", () => {
-      following = !following;
-      followBtn.classList.toggle("on", following);
-      followBtn.innerHTML = following
-        ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>'
-        : '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>';
-      toast(following ? "Following " + CONFIG.username : "Unfollowed");
-    });
-
-    $("commentBtn").addEventListener("click", () => toast("Comments are coming soon"));
-
-    // ---- Share ----
-    $("shareBtn").addEventListener("click", async () => {
-      const data = { title: document.title, url: location.href };
-      try {
-        if (navigator.share) { await navigator.share(data); return; }
-        await navigator.clipboard.writeText(location.href);
-        toast("Link copied");
-      } catch (err) {
-        toast("Couldn't share the link");
+    // ---- Keyboard ----
+    document.addEventListener("keydown", (e) => {
+      if (/INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+      if (e.code === "Space") {
+        e.preventDefault();
+        if (active) togglePlay(active);
+      } else if (e.code === "ArrowDown" || e.code === "PageDown") {
+        if (document.activeElement.classList.contains("progress")) return;
+        e.preventDefault();
+        feed.scrollBy({ top: slideH(), behavior: "smooth" });
+      } else if (e.code === "ArrowUp" || e.code === "PageUp") {
+        if (document.activeElement.classList.contains("progress")) return;
+        e.preventDefault();
+        feed.scrollBy({ top: -slideH(), behavior: "smooth" });
       }
     });
 
