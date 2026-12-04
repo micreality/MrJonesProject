@@ -1,0 +1,6 @@
+worker.js
+wrangler.jsonc
+.assetsignore
+SETUP.md
+schema.sql
+functions
