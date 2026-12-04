@@ -219,6 +219,8 @@
       object-fit: contain;
       display: block;
       background: #000;
+      -webkit-touch-callout: none; /* stop the iOS long-press "Save Video" menu */
+      pointer-events: none; /* clicks pass through to .card, which handles play/pause */
     }
 
     .shade {
@@ -580,7 +582,9 @@
       <div class="stage">
 
         <article class="card paused" aria-label="Video player">
-          <video playsinline loop muted preload="auto">
+          <video playsinline loop muted preload="auto"
+                 controlsList="nodownload noremoteplayback" disablePictureInPicture disableRemotePlayback
+                 oncontextmenu="return false;">
             <source src="Content/4992.MP4" type="video/mp4">
             Your browser doesn't support the video tag.
           </video>
@@ -995,6 +999,11 @@
         feed.scrollBy({ top: -slideH(), behavior: "smooth" });
       }
     });
+
+    // Block the right-click menu everywhere (deters "Save video as...")
+    document.addEventListener("contextmenu", (e) => e.preventDefault());
+    // Block dragging the video out of the page
+    document.addEventListener("dragstart", (e) => e.preventDefault());
 
     // ---- Placeholder buttons / links ----
     document.querySelectorAll("[data-toast]").forEach((el) => {
