@@ -1,0 +1,16 @@
+{
+  "name": "mrjonesproject",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-03",
+  "assets": {
+    "directory": "./",
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "mrjones-stats",
+      "database_id": "1a5660f9-41f5-4adc-970d-afcf8db0f4da"
+    }
+  ]
+}
