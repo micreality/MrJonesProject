@@ -655,12 +655,44 @@
     //  Shared state (every slide is the same video, so the
     //  like / save / follow / mute state is shared too)
     // =====================================================
+    // Remember (per browser) whether THIS visitor already liked/saved,
+    // so reloading doesn't let them add to the global total again.
+    const store = {
+      get(k) { try { return localStorage.getItem(k) === "1"; } catch (e) { return false; } },
+      set(k, v) { try { localStorage.setItem(k, v ? "1" : "0"); } catch (e) {} }
+    };
+
     const state = {
       muted: true,
-      likes: CONFIG.startingLikes, liked: false,
-      saves: 0, saved: false,
+      likes: CONFIG.startingLikes, liked: store.get("mj_liked"),
+      saves: 0, saved: store.get("mj_saved"),
       following: false
     };
+
+    // ---- Shared counts from the backend (/api/stats) ----
+    async function loadStats() {
+      try {
+        const r = await fetch("/api/stats", { cache: "no-store" });
+        if (!r.ok) return;
+        const d = await r.json();
+        state.likes = d.likes; state.saves = d.saves;
+        syncActionsAll();
+      } catch (e) { /* offline or backend not set up yet: keep local numbers */ }
+    }
+
+    async function sendStat(type, delta) {
+      try {
+        const r = await fetch("/api/stats", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ type, delta })
+        });
+        if (!r.ok) return;
+        const d = await r.json();
+        state.likes = d.likes; state.saves = d.saves;
+        syncActionsAll();
+      } catch (e) { /* keep the optimistic number */ }
+    }
 
     const PLUS = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>';
     const CHECK = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>';
@@ -766,8 +798,10 @@
       // like
       s.likeBtn.addEventListener("click", () => {
         state.liked = !state.liked;
-        state.likes += state.liked ? 1 : -1;
+        store.set("mj_liked", state.liked);
+        state.likes = Math.max(0, state.likes + (state.liked ? 1 : -1));
         syncActionsAll();
+        sendStat("like", state.liked ? 1 : -1);
         s.likeBtn.classList.remove("pop");
         void s.likeBtn.offsetWidth;
         s.likeBtn.classList.add("pop");
@@ -776,8 +810,10 @@
       // save
       s.saveBtn.addEventListener("click", () => {
         state.saved = !state.saved;
-        state.saves += state.saved ? 1 : -1;
+        store.set("mj_saved", state.saved);
+        state.saves = Math.max(0, state.saves + (state.saved ? 1 : -1));
         syncActionsAll();
+        sendStat("save", state.saved ? 1 : -1);
         if (state.saved) toast("Saved");
       });
 
@@ -837,6 +873,8 @@
     }
     syncMuteAll();
     syncActionsAll();
+    loadStats();
+    setInterval(loadStats, 15000); // keep totals fresh
 
     // =====================================================
     //  Active slide: only the one on screen plays
